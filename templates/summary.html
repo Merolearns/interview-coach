@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Session summary - Interview Coach{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ row.role }} session</h1>
+    <p class="muted">{{ row.created_at[:10] }} - {{ answers|length }} of {{ total_questions }} answered
+      {% if row.status != "complete" %}(in progress){% endif %}</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('practice_setup') }}">Practice again</a>
+</div>
+
+<section class="stat-grid">
+  <div class="card stat"><span class="stat-num">{{ avg }}</span><span class="muted">average score</span></div>
+  <div class="card stat"><span class="stat-num">{{ answers|sum(attribute="score") }}</span><span class="muted">total points</span></div>
+  <div class="card stat"><span class="stat-num">{{ weak_name|capitalize if weak_name else "-" }}</span>
+    <span class="muted">weakest dimension{% if weak_avg is not none %} (avg {{ weak_avg }}){% endif %}</span></div>
+</section>
+
+{% for a in answers %}
+<section class="card">
+  <div class="page-head tight">
+    <h2 class="prompt small-prompt">{{ a.prompt }}</h2>
+    <span class="score-badge">{{ a.score }}</span>
+  </div>
+  <p><span class="chip">{{ a.category }}</span>
+     <span class="muted small">{{ a.answer.split()|length }} words, {{ a.seconds }}s</span></p>
+  <ul class="bars compact">
+    {% for name, value in a.dimensions.items() %}
+    <li><span class="bar-label">{{ name|capitalize }}</span>
+      <span class="bar"><span style="width: {{ value }}%"></span></span>
+      <span class="bar-num">{{ value }}</span></li>
+    {% endfor %}
+  </ul>
+  {% if a.missing %}<p class="small muted">Missing: {{ a.missing|join(", ") }}</p>{% endif %}
+  <details><summary>Your answer</summary><p class="answer-text">{{ a.answer }}</p></details>
+</section>
+{% endfor %}
+{% endblock %}

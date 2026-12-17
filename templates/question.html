@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Question {{ position }} of {{ total }} - Interview Coach{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="muted small">{{ row.role }} - question {{ position }} of {{ total }}</p>
+    <h1 class="prompt">{{ question.prompt }}</h1>
+    <p>
+      <span class="chip">{{ question.category }}</span>
+      <span class="chip">{{ question.difficulty }}</span>
+      <span class="muted small">target {{ target // 60 }}:{{ "%02d"|format(target % 60) }}</span>
+    </p>
+  </div>
+  <div class="timer" aria-label="Elapsed time">
+    <span id="timer">0:00</span>
+    <span class="muted small">elapsed</span>
+  </div>
+</div>
+<div class="progress"><span style="width: {{ (position - 1) * 100 // total }}%"></span></div>
+
+<form method="post" action="{{ url_for('practice_answer', session_id=row.id) }}" id="answer-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="position" value="{{ position - 1 }}">
+  <input type="hidden" name="seconds" id="seconds" value="0">
+  <label class="sr-only" for="answer">Your answer</label>
+  <textarea id="answer" name="answer" rows="10" autofocus
+    placeholder="Answer like you would out loud: context, what you did, the result, with numbers where you have them."></textarea>
+  <div class="form-foot">
+    <span class="muted small"><span id="word-count">0</span> words (aim for 80-200)</span>
+    <button class="btn primary" type="submit">Score my answer</button>
+  </div>
+</form>
+{% endblock %}

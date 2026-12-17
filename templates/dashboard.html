@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Your practice</h1>
+    <p class="muted">Answer out loud or in writing, then check the rubric breakdown.</p>
+  </div>
+  <a class="btn primary" href="{{ url_for('practice_setup') }}">Start practice</a>
+</div>
+
+<section class="stat-grid">
+  <div class="card stat"><span class="stat-num">{{ stats.sessions }}</span><span class="muted">completed sessions</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.avg_score if stats.avg_score is not none else "-" }}</span><span class="muted">average score</span></div>
+  <div class="card stat"><span class="stat-num">{{ stats.by_category|length }}</span><span class="muted">categories practiced</span></div>
+</section>
+
+{% if stats.trend %}
+<section class="card">
+  <h2>Score trend</h2>
+  <p class="small muted">Average score per completed session, oldest to newest.</p>
+  <div class="trend">{{ trend_svg|safe }}</div>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="card">
+    <h2>By role</h2>
+    {% if stats.by_role %}
+    <ul class="bars">
+      {% for role, avg, n in stats.by_role %}
+      <li><span class="bar-label">{{ role }}</span>
+        <span class="bar"><span style="width: {{ avg }}%"></span></span>
+        <span class="bar-num">{{ avg }} <span class="muted">({{ n }})</span></span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">No completed sessions yet.</p>{% endif %}
+  </section>
+  <section class="card">
+    <h2>By category</h2>
+    {% if stats.by_category %}
+    <ul class="bars">
+      {% for category, avg, n in stats.by_category %}
+      <li><span class="bar-label">{{ category }}</span>
+        <span class="bar"><span style="width: {{ avg }}%"></span></span>
+        <span class="bar-num">{{ avg }} <span class="muted">({{ n }})</span></span></li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">Answer a few questions and categories will show up here.</p>{% endif %}
+  </section>
+</div>
+
+<section class="card">
+  <h2>Recent sessions</h2>
+  {% if recent %}
+  <ul class="session-list">
+    {% for s in recent %}
+    <li>
+      <a href="{{ url_for('practice_summary', session_id=s.id) if s.answered else url_for('practice_question', session_id=s.id) }}">
+        {{ s.role }}</a>
+      <span class="chip">{{ s.difficulty }}</span>
+      <span class="muted small">{{ s.created_at[:10] }}</span>
+      <span class="spacer"></span>
+      {% if s.avg_score is not none %}<strong>{{ s.avg_score|round|int }}</strong>
+      <span class="muted small">avg, {{ s.answered }} answered</span>
+      {% else %}<span class="muted small">not started</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Nothing yet. <a href="{{ url_for('practice_setup') }}">Run your first session</a> - three questions takes about five minutes.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Practice setup - Interview Coach{% endblock %}
+{% block content %}
+<h1>Set up a session</h1>
+<p class="muted">One question at a time, with a timer. You get a rubric breakdown after each answer.</p>
+<form method="post" class="card setup-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend>Role</legend>
+    {% for role in roles %}
+    <label class="choice">
+      <input type="radio" name="role" value="{{ role }}" {{ "checked" if loop.first }}>
+      <span>{{ role }}</span><span class="muted small">{{ counts[role] }} questions</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Difficulty</legend>
+    {% for level in ["any", "easy", "medium", "hard"] %}
+    <label class="choice inline-choice">
+      <input type="radio" name="difficulty" value="{{ level }}" {{ "checked" if level == "any" }}>
+      <span>{{ level|capitalize }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Questions</legend>
+    {% for n in [3, 5, 8] %}
+    <label class="choice inline-choice">
+      <input type="radio" name="count" value="{{ n }}" {{ "checked" if n == 5 }}>
+      <span>{{ n }}</span>
+    </label>
+    {% endfor %}
+  </fieldset>
+  <p class="small muted">If a difficulty filter has fewer questions than you asked for, the session uses what is available.</p>
+  <button class="btn primary" type="submit">Begin</button>
+</form>
+{% endblock %}

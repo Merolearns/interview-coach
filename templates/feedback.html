@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Feedback - Interview Coach{% endblock %}
+{% block content %}
+<p class="muted small">{{ row.role }} - question {{ position }} of {{ total }}</p>
+<h1 class="prompt">{{ question.prompt }}</h1>
+
+<section class="card score-card">
+  <div class="score-ring" style="--score: {{ result.total }}">
+    <span>{{ result.total }}</span><small>/ 100</small>
+  </div>
+  <div>
+    <h2>Rubric score</h2>
+    <p class="muted small">A heuristic checklist (structure, keywords, examples, length) - not an AI
+      judge and not a correctness check. {{ result.word_count }} words in {{ seconds }}s
+      (target {{ target }}s).</p>
+    <ul class="bars">
+      {% for name, value in result.dimensions.items() %}
+      <li><span class="bar-label">{{ name|capitalize }}</span>
+        <span class="bar"><span style="width: {{ value }}%"></span></span>
+        <span class="bar-num">{{ value }}</span></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <h2>Keywords</h2>
+    <p class="small muted">Concepts this question usually touches.</p>
+    <p>{% for kw in result.matched %}<span class="chip ok">{{ kw }}</span> {% endfor %}
+       {% for kw in result.missing %}<span class="chip miss">{{ kw }}</span> {% endfor %}</p>
+    <p class="small muted">Green = covered, outlined = missing.</p>
+  </section>
+  <section class="card">
+    <h2>How to improve</h2>
+    <ul class="tips">
+      {% for tip in result.suggestions %}<li>{{ tip }}</li>{% endfor %}
+    </ul>
+  </section>
+</div>
+
+<section class="card">
+  <h2>Your answer</h2>
+  <p class="answer-text">{{ answer }}</p>
+</section>
+
+<p class="form-foot">
+  <a class="btn" href="{{ url_for('dashboard') }}">Pause and go to dashboard</a>
+  {% if done %}
+  <a class="btn primary" href="{{ url_for('practice_summary', session_id=row.id) }}">See session summary</a>
+  {% else %}
+  <a class="btn primary" href="{{ url_for('practice_question', session_id=row.id) }}">Next question</a>
+  {% endif %}
+</p>
+{% endblock %}

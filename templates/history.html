@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}History - Interview Coach{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>History</h1>
+  <a class="btn primary" href="{{ url_for('practice_setup') }}">Start practice</a>
+</div>
+<section class="card">
+  {% if sessions %}
+  <ul class="session-list">
+    {% for s in sessions %}
+    <li>
+      <a href="{{ url_for('practice_summary', session_id=s.id) if s.answered else url_for('practice_question', session_id=s.id) }}">{{ s.role }}</a>
+      <span class="chip">{{ s.difficulty }}</span>
+      <span class="chip">{{ s.status }}</span>
+      <span class="muted small">{{ s.created_at[:10] }}</span>
+      <span class="spacer"></span>
+      {% if s.avg_score is not none %}<strong>{{ s.avg_score|round|int }}</strong>
+      <span class="muted small">avg, {{ s.answered }} answered</span>{% endif %}
+      <form class="inline" method="post" action="{{ url_for('delete_session', session_id=s.id) }}"
+            onsubmit="return confirm('Delete this session?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="link-btn danger" type="submit">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No sessions yet.</p>
+  {% endif %}
+</section>
+{% endblock %}
